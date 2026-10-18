@@ -1,0 +1,22 @@
+server:
+  port: 0
+  servlet:
+    context-path: /v1
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:paywave-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+
+app:
+  jwt:
+    secret: paywave-demo-secret-key-change-me-in-production-0123456789abcdef
+    access-expiration-ms: 900000
+    refresh-expiration-ms: 604800000
+  seed-enabled: true
