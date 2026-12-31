@@ -16,7 +16,7 @@ import { Input } from '../../src/components/common/Input';
 import { Button } from '../../src/components/common/Button';
 import { Card } from '../../src/components/common/Card';
 import { formatCurrency, formatPhone } from '../../src/utils/format';
-import { QrCode, Copy, Share2, ArrowLeft, Sparkles, ShieldCheck } from 'lucide-react-native';
+import { QrCode, Copy, Share2, ArrowLeft, ShieldCheck } from 'lucide-react-native';
 
 export default function QrReceiveModal() {
   const router = useRouter();
@@ -47,6 +47,8 @@ export default function QrReceiveModal() {
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.backBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Kembali"
             onPress={() => router.back()}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >

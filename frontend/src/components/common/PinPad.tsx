@@ -104,6 +104,9 @@ export const PinPad: React.FC<PinPadProps> = ({
                 key={item}
                 style={styles.keyButton}
                 activeOpacity={0.6}
+                accessibilityRole="button"
+                accessibilityLabel={`Angka ${item}`}
+                accessibilityState={{ disabled }}
                 disabled={disabled}
                 onPress={() => handleKeyPress(item)}
               >
@@ -119,6 +122,9 @@ export const PinPad: React.FC<PinPadProps> = ({
             <TouchableOpacity
               style={styles.keyButtonSpecial}
               activeOpacity={0.6}
+              accessibilityRole="button"
+              accessibilityLabel="Verifikasi biometrik"
+              accessibilityState={{ disabled }}
               disabled={disabled}
               onPress={onBiometricPress}
             >
@@ -131,6 +137,9 @@ export const PinPad: React.FC<PinPadProps> = ({
           <TouchableOpacity
             style={styles.keyButton}
             activeOpacity={0.6}
+            accessibilityRole="button"
+            accessibilityLabel="Angka 0"
+            accessibilityState={{ disabled }}
             disabled={disabled}
             onPress={() => handleKeyPress('0')}
           >
@@ -140,6 +149,9 @@ export const PinPad: React.FC<PinPadProps> = ({
           <TouchableOpacity
             style={styles.keyButtonSpecial}
             activeOpacity={0.6}
+            accessibilityRole="button"
+            accessibilityLabel="Hapus digit terakhir"
+            accessibilityState={{ disabled: disabled || pin.length === 0 }}
             disabled={disabled || pin.length === 0}
             onPress={handleDelete}
           >

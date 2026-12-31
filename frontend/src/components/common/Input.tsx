@@ -75,6 +75,7 @@ export const Input: React.FC<InputProps> = ({
         <TextInput
           style={[styles.input, inputStyle]}
           placeholderTextColor={Colors.textTertiary}
+          accessibilityLabel={props.accessibilityLabel ?? label ?? props.placeholder}
           secureTextEntry={isPassword && !showPassword}
           onFocus={handleFocus}
           onBlur={handleBlur}
@@ -83,6 +84,8 @@ export const Input: React.FC<InputProps> = ({
         {isPassword && (
           <TouchableOpacity
             style={styles.eyeBtn}
+            accessibilityRole="button"
+            accessibilityLabel={showPassword ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
             onPress={() => setShowPassword(!showPassword)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
@@ -96,7 +99,7 @@ export const Input: React.FC<InputProps> = ({
         {!isPassword && iconRight && <View style={styles.iconRight}>{iconRight}</View>}
       </View>
       {error ? (
-        <Text style={styles.errorText}>{error}</Text>
+        <Text style={styles.errorText} accessibilityLiveRegion="polite">{error}</Text>
       ) : helperText ? (
         <Text style={styles.helperText}>{helperText}</Text>
       ) : null}

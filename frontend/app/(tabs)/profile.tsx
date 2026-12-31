@@ -33,7 +33,7 @@ import {
   ChevronRight,
   Edit3,
   X,
-  Sparkles,
+  FlaskConical,
 } from 'lucide-react-native';
 
 const AVATAR_OPTIONS = [
@@ -221,7 +221,7 @@ export default function ProfileScreen() {
         <Card variant="elevated" style={styles.menuCard}>
           <View style={styles.menuItem}>
             <View style={styles.menuIconCircle}>
-              <Sparkles size={18} color={isMockMode ? '#D97706' : Colors.primary} />
+              <FlaskConical size={18} color={isMockMode ? '#D97706' : Colors.primary} />
             </View>
             <View style={styles.menuTextCol}>
               <Text style={styles.menuLabel}>Mode Simulasi (Mock Offline)</Text>
@@ -322,7 +322,7 @@ export default function ProfileScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Ubah Profil</Text>
-              <TouchableOpacity onPress={() => setShowEditProfile(false)}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Tutup edit profil" onPress={() => setShowEditProfile(false)}>
                 <X size={20} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -372,7 +372,7 @@ export default function ProfileScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Ganti PIN Transaksi</Text>
-              <TouchableOpacity onPress={() => setShowChangePin(false)}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Tutup ubah PIN" onPress={() => setShowChangePin(false)}>
                 <X size={20} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -429,7 +429,7 @@ export default function ProfileScreen() {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>URL Backend Spring Boot</Text>
-              <TouchableOpacity onPress={() => setShowServerConfig(false)}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Tutup konfigurasi server" onPress={() => setShowServerConfig(false)}>
                 <X size={20} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>

@@ -30,10 +30,11 @@ export default function IndexScreen() {
           <Text style={styles.logoText}>P</Text>
         </View>
         <Text style={styles.appName}>PayWave</Text>
-        <Text style={styles.appTagline}>Instant, Transparent, Effortless</Text>
+        <Text style={styles.appTagline}>Kirim uang instan, catat setiap transaksi</Text>
         <ActivityIndicator
           size="small"
           color="#FFFFFF"
+          accessibilityLabel="Memuat aplikasi"
           style={{ marginTop: 32 }}
         />
       </View>

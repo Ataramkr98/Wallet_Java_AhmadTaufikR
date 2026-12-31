@@ -16,7 +16,7 @@ import { Typography } from '../../src/theme/typography';
 import { Input } from '../../src/components/common/Input';
 import { Button } from '../../src/components/common/Button';
 import { Card } from '../../src/components/common/Card';
-import { Phone, Lock, Sparkles, ShieldCheck } from 'lucide-react-native';
+import { Phone, Lock, KeyRound, ShieldCheck } from 'lucide-react-native';
 
 const DEMO_ACCOUNTS = [
   {
@@ -104,7 +104,7 @@ export default function LoginScreen() {
         {/* Demo Fast Login Selector */}
         <Card variant="flat" style={styles.demoCard}>
           <View style={styles.demoHeader}>
-            <Sparkles size={16} color={Colors.primary} />
+            <KeyRound size={16} color={Colors.primary} />
             <Text style={styles.demoTitle}>Akun Demo Cepat (1-Tap Login)</Text>
           </View>
           <View style={styles.demoChipsRow}>
@@ -113,6 +113,8 @@ export default function LoginScreen() {
                 key={i}
                 style={styles.demoChip}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={`Masuk sebagai ${acc.name}, saldo ${acc.balance}`}
                 onPress={() => selectDemoAccount(acc)}
               >
                 <Text style={styles.demoChipName}>{acc.name}</Text>

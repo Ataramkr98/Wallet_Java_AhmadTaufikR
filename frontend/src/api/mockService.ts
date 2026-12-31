@@ -221,7 +221,7 @@ class MockService {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  // ================= AUTH ================= //
+  // Auth
 
   public async login(phone: string, pin: string): Promise<{ user: User; tokens: AuthTokens }> {
     await this.delay(350);
@@ -403,7 +403,7 @@ class MockService {
     return Array.from(contactsMap.values());
   }
 
-  // ================= WALLET & BALANCE ================= //
+  // Wallet & balance
 
   public async getWallet(userId: string): Promise<Wallet> {
     await this.delay(100);
@@ -661,7 +661,7 @@ class MockService {
     };
   }
 
-  // ================= TRANSACTIONS ================= //
+  // Transactions
 
   public async getTransactions(
     userId: string,
@@ -727,7 +727,7 @@ class MockService {
     return found;
   }
 
-  // ================= NOTIFICATIONS ================= //
+  // Notifications
 
   public async getNotifications(userId: string): Promise<NotificationItem[]> {
     await this.delay(100);

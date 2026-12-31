@@ -16,7 +16,7 @@ import { Input } from '../../src/components/common/Input';
 import { TransactionItem } from '../../src/components/wallet/TransactionItem';
 import { Card } from '../../src/components/common/Card';
 import { ReceiptModal, ReceiptData } from '../../src/components/common/ReceiptModal';
-import { Search, Filter, Sparkles } from 'lucide-react-native';
+import { Search, Filter, ReceiptText } from 'lucide-react-native';
 import { Transaction } from '../../src/types/api';
 
 const FILTER_TABS: Array<{ id: 'ALL' | 'TOPUP' | 'TRANSFER_IN' | 'TRANSFER_OUT'; label: string }> = [
@@ -130,7 +130,7 @@ export default function HistoryScreen() {
         ListEmptyComponent={
           !isTransactionsLoading ? (
             <Card variant="flat" style={styles.emptyCard}>
-              <Sparkles size={36} color={Colors.primary} style={{ marginBottom: 8 }} />
+              <ReceiptText size={36} color={Colors.primary} style={{ marginBottom: 8 }} />
               <Text style={styles.emptyTitle}>Tidak Ada Transaksi</Text>
               <Text style={styles.emptySubtitle}>
                 {searchQuery

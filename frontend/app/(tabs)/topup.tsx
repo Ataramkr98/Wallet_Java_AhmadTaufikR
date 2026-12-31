@@ -29,7 +29,6 @@ import {
   ShieldCheck,
   X,
   Wallet as WalletIcon,
-  Sparkles,
 } from 'lucide-react-native';
 
 const PRESET_AMOUNTS = [20000, 50000, 100000, 200000, 500000, 1000000, 2000000];
@@ -254,6 +253,8 @@ export default function TopupScreen() {
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>Instruksi Pembayaran</Text>
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Tutup instruksi pembayaran"
                 onPress={() => setShowPaymentSheet(false)}
                 style={styles.sheetCloseBtn}
               >

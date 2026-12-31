@@ -303,6 +303,8 @@ export default function TransferScreen() {
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>Konfirmasi Transfer</Text>
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Tutup konfirmasi transfer"
                 onPress={() => setShowConfirmSheet(false)}
                 style={styles.sheetCloseBtn}
               >
@@ -369,6 +371,8 @@ export default function TransferScreen() {
           <View style={styles.pinModalCard}>
             <TouchableOpacity
               style={styles.sheetCloseBtn}
+              accessibilityRole="button"
+              accessibilityLabel="Tutup konfirmasi PIN"
               onPress={() => setShowPinModal(false)}
             >
               <X size={20} color={Colors.textSecondary} />

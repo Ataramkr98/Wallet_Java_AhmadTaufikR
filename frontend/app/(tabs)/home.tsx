@@ -26,8 +26,8 @@ import {
   TrendingDown,
   ShieldAlert,
   ChevronRight,
-  Sparkles,
-  Zap,
+  ReceiptText,
+  Send,
 } from 'lucide-react-native';
 import { Transaction } from '../../src/types/api';
 
@@ -160,6 +160,8 @@ export default function HomeScreen() {
             {/* Notification Bell */}
             <TouchableOpacity
               style={styles.bellBtn}
+              accessibilityRole="button"
+              accessibilityLabel={unreadCount > 0 ? `Notifikasi, ${unreadCount} belum dibaca` : 'Notifikasi'}
               onPress={() => router.push('/modal/notifications')}
               activeOpacity={0.7}
             >
@@ -221,12 +223,12 @@ export default function HomeScreen() {
         {/* Promo & Feature Banner */}
         <Card variant="elevated" style={styles.bannerCard}>
           <View style={styles.bannerIcon}>
-            <Zap size={22} color={Colors.primary} />
+            <Send size={22} color={Colors.primary} />
           </View>
           <View style={styles.bannerContent}>
-            <Text style={styles.bannerTitle}>Bebas Biaya Admin Selamanya!</Text>
+            <Text style={styles.bannerTitle}>Transfer Tanpa Biaya Tambahan</Text>
             <Text style={styles.bannerSubtitle}>
-              Kirim uang antar nomor PayWave instan tanpa biaya sepeser pun.
+              Kirim uang antar nomor PayWave tanpa biaya admin di mode demo ini.
             </Text>
           </View>
         </Card>
@@ -245,7 +247,7 @@ export default function HomeScreen() {
 
         {transactions.length === 0 ? (
           <Card variant="flat" style={styles.emptyCard}>
-            <Sparkles size={32} color={Colors.primary} style={{ marginBottom: 8 }} />
+            <ReceiptText size={32} color={Colors.primary} style={{ marginBottom: 8 }} />
             <Text style={styles.emptyTitle}>Belum Ada Transaksi</Text>
             <Text style={styles.emptySubtitle}>
               Isi saldo atau transfer ke temanmu sekarang untuk memulai.

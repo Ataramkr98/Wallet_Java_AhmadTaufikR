@@ -31,7 +31,7 @@ export const Colors = {
   // Typography
   textPrimary: '#0F172A',
   textSecondary: '#64748B',
-  textTertiary: '#94A3B8',
+  textTertiary: '#64748B',
   textInverse: '#FFFFFF',
   textMuted: '#CBD5E1',
 
