@@ -6,16 +6,19 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Platform,
 } from 'react-native';
 import { Colors } from '../../theme/colors';
 import { Typography } from '../../theme/typography';
 import { formatCurrency, formatDate, formatPhone } from '../../utils/format';
 import { CheckCircle2, Copy, Share2, X, ArrowUpRight, ArrowDownLeft } from 'lucide-react-native';
 import { Button } from './Button';
-import { useToast } from '../feedback/Toast';
+import { useShareActions } from '../../utils/share';
+import type { Transaction } from '../../types/api';
+import { AlertCircle } from 'lucide-react-native';
 
 export interface ReceiptData {
+  status?: Transaction['status'];
+  incoming?: boolean;
   title?: string;
   reference: string;
   amount: number;
@@ -30,6 +33,16 @@ export interface ReceiptData {
   balanceAfter?: number;
 }
 
+export function receiptFor(tx: Transaction): ReceiptData {
+  const incoming = tx.type === 'TOPUP' || tx.direction === 'CREDIT';
+  return {
+    ...tx,
+    incoming,
+    timestamp: tx.completedAt || tx.createdAt,
+    balanceAfter: incoming ? tx.receiverBalanceAfter : tx.senderBalanceAfter,
+  };
+}
+
 export interface ReceiptModalProps {
   visible: boolean;
   data: ReceiptData | null;
@@ -41,22 +54,19 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
   data,
   onClose,
 }) => {
-  const { showSuccess } = useToast();
+  const { copy, share } = useShareActions();
 
   if (!data) return null;
 
-  const handleCopyReference = () => {
-    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(data.reference);
-    }
-    showSuccess('Nomor referensi berhasil disalin!');
-  };
-
-  const handleShare = () => {
-    showSuccess('Bukti transaksi siap dibagikan!');
-  };
-
   const isTopup = data.type === 'TOPUP';
+  const completed = !data.status || data.status === 'COMPLETED';
+  const title = data.status === 'FAILED' ? 'Transaksi gagal'
+    : data.status === 'PENDING' ? 'Transaksi diproses'
+    : data.title || (isTopup ? 'Top Up Berhasil' : data.incoming ? 'Transfer diterima' : 'Transfer Berhasil');
+  const handleShare = () => share([
+    'PayWave Demo', title, formatCurrency(data.amount), data.reference,
+    data.timestamp && formatDate(data.timestamp),
+  ].filter(Boolean).join('\n'));
 
   return (
     <Modal
@@ -68,7 +78,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
       <View style={styles.overlay}>
         <View style={styles.modalCard}>
           {/* Header Close button */}
-          <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
+          <TouchableOpacity style={styles.closeBtn} onPress={onClose} accessibilityRole="button" accessibilityLabel="Tutup detail transaksi" hitSlop={12}>
             <X size={20} color={Colors.textSecondary} />
           </TouchableOpacity>
 
@@ -76,22 +86,22 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             {/* Top Success Icon */}
             <View style={styles.successIconWrapper}>
               <View style={styles.iconCircle}>
-                <CheckCircle2 size={44} color={Colors.success} />
+                {completed ? <CheckCircle2 size={44} color={Colors.successDark} /> : <AlertCircle size={44} color={Colors.dangerDark} />}
               </View>
             </View>
 
             <Text style={styles.statusTitle}>
-              {data.title || (isTopup ? 'Top Up Berhasil' : 'Transfer Berhasil')}
+              {title}
             </Text>
             <Text style={styles.statusSubtitle}>
-              {formatDate(data.timestamp || new Date().toISOString())}
+              {data.timestamp ? formatDate(data.timestamp) : 'Waktu tidak tersedia'}
             </Text>
 
             {/* Big Amount */}
             <View style={styles.amountBox}>
               <Text style={styles.amountText}>{formatCurrency(data.amount)}</Text>
               <View style={styles.typeBadge}>
-                {isTopup ? (
+                {isTopup || data.incoming ? (
                   <ArrowDownLeft size={14} color={Colors.primary} />
                 ) : (
                   <ArrowUpRight size={14} color={Colors.danger} />
@@ -109,7 +119,9 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                 <Text style={styles.rowLabel}>No. Referensi</Text>
                 <TouchableOpacity
                   style={styles.referenceCopyBtn}
-                  onPress={handleCopyReference}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Salin nomor referensi ${data.reference}`}
+                  onPress={() => copy(data.reference, 'Nomor referensi disalin.')}
                   activeOpacity={0.7}
                 >
                   <Text style={styles.referenceText}>{data.reference}</Text>
@@ -121,7 +133,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
               {isTopup ? (
                 <View style={styles.row}>
                   <Text style={styles.rowLabel}>Metode Pembayaran</Text>
-                  <Text style={styles.rowValue}>{data.paymentMethod || 'BCA Virtual Account'}</Text>
+                  <Text style={styles.rowValue}>{data.paymentMethod || 'Tidak tercatat'}</Text>
                 </View>
               ) : (
                 <>
@@ -165,7 +177,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
               </View>
 
               {/* Balance after if available */}
-              {data.balanceAfter !== undefined && (
+              {completed && data.balanceAfter != null && (
                 <View style={[styles.row, styles.totalRow]}>
                   <Text style={styles.totalLabel}>Sisa Saldo PayWave</Text>
                   <Text style={styles.totalValue}>{formatCurrency(data.balanceAfter)}</Text>
@@ -176,7 +188,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             {/* Action Buttons */}
             <View style={styles.buttonGroup}>
               <Button
-                title="Bagikan Bukti Transaksi"
+                title="Bagikan detail transaksi"
                 variant="outline"
                 iconLeft={<Share2 size={18} color={Colors.textPrimary} />}
                 onPress={handleShare}

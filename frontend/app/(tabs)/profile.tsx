@@ -21,7 +21,6 @@ import { Button } from '../../src/components/common/Button';
 import { Input } from '../../src/components/common/Input';
 import { formatPhone, formatDate } from '../../src/utils/format';
 import {
-  ShieldCheck,
   Lock,
   KeyRound,
   Fingerprint,
@@ -163,8 +162,8 @@ export default function ProfileScreen() {
               <Text style={styles.userName}>{user?.fullName || 'Pengguna PayWave'}</Text>
               <Text style={styles.userPhone}>{formatPhone(user?.phone)}</Text>
               <View style={styles.verifiedBadge}>
-                <ShieldCheck size={12} color={Colors.successDark} />
-                <Text style={styles.verifiedText}>Akun Terverifikasi</Text>
+                <FlaskConical size={12} color={Colors.successDark} />
+                <Text style={styles.verifiedText}>{isMockMode ? 'Mock Mode' : 'Live API'}</Text>
               </View>
             </View>
             <TouchableOpacity

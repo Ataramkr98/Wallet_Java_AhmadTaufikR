@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../src/store/authStore';
 import { useWalletStore } from '../../src/store/walletStore';
 import { useToast } from '../../src/components/feedback/Toast';
+import { useShareActions } from '../../src/utils/share';
 import { Colors } from '../../src/theme/colors';
 import { Typography } from '../../src/theme/typography';
 import { Input } from '../../src/components/common/Input';
@@ -35,7 +36,7 @@ const PRESET_AMOUNTS = [20000, 50000, 100000, 200000, 500000, 1000000, 2000000];
 
 const PAYMENT_CHANNELS = [
   {
-    category: 'Transfer Virtual Account (Otomatis & Bebas Biaya)',
+    category: 'Virtual Account',
     items: [
       { id: 'bca_va', name: 'BCA Virtual Account', icon: 'BCA', codePrefix: '88099' },
       { id: 'mandiri_va', name: 'Mandiri Virtual Account', icon: 'Mandiri', codePrefix: '89508' },
@@ -63,6 +64,7 @@ export default function TopupScreen() {
   const { user } = useAuthStore();
   const { wallet, topup, isTopupLoading, loadWallet } = useWalletStore();
   const { showError, showSuccess } = useToast();
+  const { copy } = useShareActions();
 
   const [amount, setAmount] = useState('100000');
   const [selectedChannel, setSelectedChannel] = useState(PAYMENT_CHANNELS[0].items[0]);
@@ -70,13 +72,7 @@ export default function TopupScreen() {
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
 
   const numAmount = parseInt(amount.replace(/\D/g, '') || '0', 10);
-  const currentBalance = wallet?.balance || 0;
-
-  const getVaNumber = () => {
-    const cleanPhone = (user?.phone || '08123456789').replace(/\D/g, '');
-    const prefix = selectedChannel.codePrefix || '88099';
-    return `${prefix}${cleanPhone}`;
-  };
+  const demoCode = `DEMO-${selectedChannel.codePrefix || 'CARD'}-${user?.phone.slice(-4) || 'PW'}`;
 
   const handleOpenPayment = () => {
     if (numAmount < 10000) {
@@ -88,14 +84,6 @@ export default function TopupScreen() {
       return;
     }
     setShowPaymentSheet(true);
-  };
-
-  const handleCopyVa = () => {
-    const va = getVaNumber();
-    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(va);
-    }
-    showSuccess('Nomor Virtual Account disalin ke clipboard!');
   };
 
   const handleExecuteTopup = async () => {
@@ -137,7 +125,7 @@ export default function TopupScreen() {
         <View style={styles.header}>
           <Text style={styles.title}>Isi Saldo PayWave</Text>
           <Text style={styles.subtitle}>
-            Pilih metode isi saldo favoritmu tanpa antre
+            Simulasikan isi saldo tanpa mengirim uang.
           </Text>
         </View>
 
@@ -145,7 +133,7 @@ export default function TopupScreen() {
         <View style={styles.balancePill}>
           <WalletIcon size={16} color={Colors.primary} />
           <Text style={styles.balancePillLabel}>Saldo Saat Ini:</Text>
-          <Text style={styles.balancePillValue}>{formatCurrency(currentBalance)}</Text>
+          <Text style={styles.balancePillValue}>{wallet ? formatCurrency(wallet.balance) : 'Belum tersedia'}</Text>
         </View>
 
         {/* Amount Selection Card */}
@@ -251,7 +239,7 @@ export default function TopupScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.paymentSheet}>
             <View style={styles.sheetHeader}>
-              <Text style={styles.sheetTitle}>Instruksi Pembayaran</Text>
+              <Text style={styles.sheetTitle}>Konfirmasi simulasi</Text>
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Tutup instruksi pembayaran"
@@ -270,14 +258,15 @@ export default function TopupScreen() {
                 <Text style={styles.summaryMethod}>{selectedChannel.name}</Text>
               </View>
 
-              {/* VA Code Box */}
               <View style={styles.vaBox}>
-                <Text style={styles.vaLabel}>Nomor Virtual Account PayWave</Text>
+                <Text style={styles.vaLabel}>Kode simulasi</Text>
                 <View style={styles.vaCodeRow}>
-                  <Text style={styles.vaCodeText}>{getVaNumber()}</Text>
+                  <Text style={styles.vaCodeText}>{demoCode}</Text>
                   <TouchableOpacity
                     style={styles.copyBtn}
-                    onPress={handleCopyVa}
+                    accessibilityRole="button"
+                    accessibilityLabel="Salin kode simulasi"
+                    onPress={() => copy(demoCode, 'Kode simulasi disalin.')}
                     activeOpacity={0.7}
                   >
                     <Copy size={16} color={Colors.primary} />
@@ -285,42 +274,12 @@ export default function TopupScreen() {
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.vaHelp}>
-                  Proses verifikasi instan otomatis dalam hitungan detik
+                  Jangan kirim uang. Kode ini hanya untuk demo PayWave.
                 </Text>
               </View>
 
-              {/* Step Guide */}
-              <View style={styles.guideContainer}>
-                <Text style={styles.guideTitle}>Cara Pembayaran:</Text>
-                <View style={styles.stepRow}>
-                  <Text style={styles.stepNum}>1</Text>
-                  <Text style={styles.stepText}>
-                    Buka aplikasi m-Banking atau ATM bank Anda.
-                  </Text>
-                </View>
-                <View style={styles.stepRow}>
-                  <Text style={styles.stepNum}>2</Text>
-                  <Text style={styles.stepText}>
-                    Pilih menu <Text style={{ fontWeight: 'bold' }}>Transfer / Bayar Virtual Account</Text>.
-                  </Text>
-                </View>
-                <View style={styles.stepRow}>
-                  <Text style={styles.stepNum}>3</Text>
-                  <Text style={styles.stepText}>
-                    Masukkan nomor VA <Text style={{ fontWeight: 'bold' }}>{getVaNumber()}</Text> dan nominal <Text style={{ fontWeight: 'bold' }}>{formatCurrency(numAmount)}</Text>.
-                  </Text>
-                </View>
-                <View style={styles.stepRow}>
-                  <Text style={styles.stepNum}>4</Text>
-                  <Text style={styles.stepText}>
-                    Konfirmasi pembayaran dan saldo PayWave akan bertambah otomatis.
-                  </Text>
-                </View>
-              </View>
-
-              {/* Instant Execution Simulation Trigger */}
               <Button
-                title="⚡ Bayar Sekarang (Simulasi Instan)"
+                title="Tambahkan saldo demo"
                 variant="primary"
                 size="lg"
                 loading={isTopupLoading}
@@ -596,36 +555,5 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSizes.xs,
     color: Colors.textTertiary,
     marginTop: 6,
-  },
-  guideContainer: {
-    gap: 8,
-  },
-  guideTitle: {
-    fontSize: Typography.fontSizes.sm,
-    fontWeight: Typography.fontWeights.bold,
-    color: Colors.textPrimary,
-    marginBottom: 4,
-  },
-  stepRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-  },
-  stepNum: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: Colors.primaryLight,
-    color: Colors.primary,
-    fontSize: Typography.fontSizes.xs,
-    fontWeight: Typography.fontWeights.bold,
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  stepText: {
-    flex: 1,
-    fontSize: Typography.fontSizes.xs,
-    color: Colors.textSecondary,
-    lineHeight: 18,
   },
 });

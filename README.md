@@ -2,11 +2,10 @@
 
 Peer-to-peer wallet: register with phone + PIN, top-up (mocked), transfer with PIN confirm, ledger-backed history.
 
-Inspired by GoPay / ShopeePay / OVO. MVP focuses on the core flows that drive 80% of wallet usage: onboarding, top-up, P2P transfer, and transparent history. Built as a portfolio-grade fintech slice: stateless JWT backend, double-entry ledger, atomic transfers, and an Expo Router mobile + web app with offline Mock mode and Live API mode.
-
-## Problem
-
-Bank transfers are slow and fee-confusing, cash is untrackable, and top-up flows in existing wallets are clunky. PayWave makes money movement instant, transparent, and effortless: phone-number transfers in under 2 seconds, every balance change traceable via a ledger, and registration-to-first-transaction in under 3 minutes (see `PRD.md` §1–2).
+The hosted Expo app starts in mock mode. Use a demo account and a test PIN.
+The receive QR contains a text request with a phone number and optional amount.
+Scanning it does not move funds. The Spring Boot API supports a separate live
+mode for local development.
 
 ## Features
 
@@ -14,7 +13,7 @@ Bank transfers are slow and fee-confusing, cash is untrackable, and top-up flows
 - **Wallet:** one wallet per user, `BigDecimal` balance, double-entry `ledger_entries` audit trail, pessimistic locking with deterministic lock order.
 - **Top-up:** mocked provider, preset amounts (10k / 50k / 100k / 500k / custom), idempotency key, balance moves on `COMPLETED` only.
 - **Transfer:** by phone number, PIN confirm, atomic debit + credit, self-transfer and over-balance rejected (`SELF_TRANSFER` / `INSUFFICIENT_BALANCE`), note up to 100 chars.
-- **History:** paginated newest-first, filters (topup / transfer-in / transfer-out), search by name / phone / reference / note, receipt detail.
+- **History:** paginated newest-first, filters (topup / transfer-in / transfer-out), search by name / phone / reference / note. Receipts show only the signed-in user's balance after the transaction.
 - **Profile & more:** view/edit name + avatar, in-app notifications, personal receive-QR, themed 404, Lucide-only icons.
 - **Frontend dual-mode:** Offline Persistent Mock Mode (instant standalone demo) ↔ Live Spring Boot API toggle in Profile.
 

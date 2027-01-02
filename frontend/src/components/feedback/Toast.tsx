@@ -139,10 +139,10 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           ]}
         >
           <View style={styles.iconContainer}>{getIcon(toast.type)}</View>
-          <Text style={styles.toastText} numberOfLines={3}>
+          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.toastText}>
             {toast.message}
           </Text>
-          <TouchableOpacity onPress={hideToast} style={styles.closeBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Tutup pesan" onPress={hideToast} style={styles.closeBtn} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
             <X size={16} color={Colors.textSecondary} />
           </TouchableOpacity>
         </Animated.View>

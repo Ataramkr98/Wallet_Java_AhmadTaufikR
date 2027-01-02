@@ -9,33 +9,26 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../src/store/authStore';
-import { useToast } from '../../src/components/feedback/Toast';
+import { useShareActions } from '../../src/utils/share';
+import QRCode from 'react-native-qrcode-svg';
 import { Colors } from '../../src/theme/colors';
 import { Typography } from '../../src/theme/typography';
 import { Input } from '../../src/components/common/Input';
 import { Button } from '../../src/components/common/Button';
 import { Card } from '../../src/components/common/Card';
 import { formatCurrency, formatPhone } from '../../src/utils/format';
-import { QrCode, Copy, Share2, ArrowLeft, ShieldCheck } from 'lucide-react-native';
+import { Copy, Share2, ArrowLeft } from 'lucide-react-native';
 
 export default function QrReceiveModal() {
   const router = useRouter();
   const { user } = useAuthStore();
-  const { showSuccess } = useToast();
+  const { copy, share } = useShareActions();
 
   const [requestedAmount, setRequestedAmount] = useState('');
   const numAmount = parseInt(requestedAmount.replace(/\D/g, '') || '0', 10);
 
-  const handleCopyPhone = () => {
-    if (Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(user?.phone || '');
-    }
-    showSuccess('Nomor handphone disalin ke clipboard!');
-  };
-
-  const handleShare = () => {
-    showSuccess('Link permintaan transfer siap dibagikan!');
-  };
+  const phone = user?.phone ?? '';
+  const request = `PayWave Demo\nPermintaan saldo${numAmount ? ' ' + formatCurrency(numAmount) : ''}\nNomor HP ${phone}\nHanya untuk simulasi.`;
 
   return (
     <View style={styles.screenContainer}>
@@ -64,19 +57,17 @@ export default function QrReceiveModal() {
             <View style={styles.logoBadge}>
               <Text style={styles.logoLetter}>P</Text>
             </View>
-            <Text style={styles.brandName}>PayWave QR</Text>
+            <Text style={styles.brandName}>PayWave Demo</Text>
           </View>
 
           <Text style={styles.userName}>{user?.fullName}</Text>
           <Text style={styles.userPhone}>{formatPhone(user?.phone)}</Text>
 
-          {/* QR Code Simulation Frame */}
-          <View style={styles.qrCodeBox}>
-            <QrCode size={180} color={Colors.textPrimary} strokeWidth={1.5} />
-            <View style={styles.qrCenterBadge}>
-              <Text style={styles.qrCenterLetter}>P</Text>
+          {phone ? (
+            <View style={styles.qrCodeBox} accessible accessibilityRole="image" accessibilityLabel={request}>
+              <QRCode value={request} size={164} color={Colors.textPrimary} />
             </View>
-          </View>
+          ) : <Text>Masuk untuk membuat permintaan saldo.</Text>}
 
           {numAmount > 0 && (
             <View style={styles.amountBadge}>
@@ -85,10 +76,7 @@ export default function QrReceiveModal() {
             </View>
           )}
 
-          <View style={styles.verifiedRow}>
-            <ShieldCheck size={14} color={Colors.success} />
-            <Text style={styles.verifiedText}>Kode QR Resmi PayWave Standar Instan</Text>
-          </View>
+          <Text style={styles.scanHint}>Pindai untuk membaca permintaan. QR ini tidak memproses pembayaran.</Text>
         </Card>
 
         {/* Custom Amount Form */}
@@ -98,12 +86,12 @@ export default function QrReceiveModal() {
             value={requestedAmount ? formatCurrency(numAmount).replace('Rp ', '') : ''}
             onChangeText={(text) => {
               const raw = text.replace(/\D/g, '');
-              setRequestedAmount(raw);
+              setRequestedAmount(raw.slice(0, 9));
             }}
             placeholder="0"
             prefixText="Rp"
             keyboardType="number-pad"
-            helperText="Pengirim tidak perlu memasukkan nominal manual lagi saat scan QR ini."
+            helperText="Nominal akan muncul di QR dan pesan yang dibagikan."
           />
         </Card>
 
@@ -113,14 +101,16 @@ export default function QrReceiveModal() {
             title="Salin Nomor HP"
             variant="outline"
             iconLeft={<Copy size={18} color={Colors.textPrimary} />}
-            onPress={handleCopyPhone}
+            disabled={!phone}
+            onPress={() => copy(phone, 'Nomor HP disalin.')}
             style={{ marginBottom: 10 }}
           />
           <Button
-            title="Bagikan QR / Tautan"
+            title="Bagikan permintaan"
             variant="primary"
             iconLeft={<Share2 size={18} color="#FFFFFF" />}
-            onPress={handleShare}
+            disabled={!phone}
+            onPress={() => share(request)}
           />
         </View>
       </ScrollView>
@@ -213,22 +203,6 @@ const styles = StyleSheet.create({
     position: 'relative',
     ...Typography.shadows.sm,
   },
-  qrCenterBadge: {
-    position: 'absolute',
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-  },
-  qrCenterLetter: {
-    color: '#FFFFFF',
-    fontWeight: Typography.fontWeights.heavy,
-    fontSize: Typography.fontSizes.base,
-  },
   amountBadge: {
     alignItems: 'center',
     backgroundColor: Colors.primarySoft,
@@ -247,13 +221,9 @@ const styles = StyleSheet.create({
     fontWeight: Typography.fontWeights.bold,
     color: Colors.primary,
   },
-  verifiedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+  scanHint: {
+    textAlign: 'center',
     marginTop: Typography.spacing.lg,
-  },
-  verifiedText: {
     fontSize: Typography.fontSizes.xs,
     color: Colors.textSecondary,
   },

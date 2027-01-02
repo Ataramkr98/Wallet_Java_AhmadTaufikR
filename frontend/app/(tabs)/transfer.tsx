@@ -184,7 +184,7 @@ export default function TransferScreen() {
         <View style={styles.header}>
           <Text style={styles.title}>Kirim Saldo PayWave</Text>
           <Text style={styles.subtitle}>
-            Transfer instan 24/7 bebas biaya ke seluruh pengguna PayWave
+            Kirim saldo demo ke nomor HP pengguna PayWave.
           </Text>
         </View>
 

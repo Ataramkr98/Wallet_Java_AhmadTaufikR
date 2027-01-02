@@ -676,11 +676,7 @@ class MockService {
       (tx) => tx.senderId === userId || tx.receiverId === userId
     );
 
-    // Annotate direction relative to current user
-    filtered = filtered.map((tx) => ({
-      ...tx,
-      direction: tx.senderId === userId ? ('DEBIT' as const) : ('CREDIT' as const),
-    }));
+    filtered = filtered.map((tx) => this.forViewer(tx, userId));
 
     // Filter by type
     if (params.type && params.type !== 'ALL') {
@@ -695,12 +691,13 @@ class MockService {
 
     // Filter by search query
     if (params.search && params.search.trim()) {
-      const q = params.search.toLowerCase();
+      const q = params.search.trim().toLowerCase();
       filtered = filtered.filter(
         (tx) =>
           tx.reference.toLowerCase().includes(q) ||
           (tx.note && tx.note.toLowerCase().includes(q)) ||
           (tx.senderName && tx.senderName.toLowerCase().includes(q)) ||
+          (tx.senderPhone && tx.senderPhone.includes(q)) ||
           (tx.receiverName && tx.receiverName.toLowerCase().includes(q)) ||
           (tx.receiverPhone && tx.receiverPhone.includes(q))
       );
@@ -719,12 +716,23 @@ class MockService {
     };
   }
 
-  public async getTransactionById(id: string): Promise<Transaction> {
+  private forViewer(tx: Transaction, userId: string): Transaction {
+    return {
+      ...tx,
+      direction: tx.senderId === userId ? 'DEBIT' : 'CREDIT',
+      senderBalanceAfter: tx.senderId === userId ? tx.senderBalanceAfter : undefined,
+      receiverBalanceAfter: tx.receiverId === userId ? tx.receiverBalanceAfter : undefined,
+    };
+  }
+
+  public async getTransactionById(userId: string, id: string): Promise<Transaction> {
     await this.delay(150);
     const db = await this.getDb();
     const found = db.transactions.find((tx) => tx.id === id || tx.reference === id);
-    if (!found) throw new Error('Transaction not found');
-    return found;
+    if (!found || (found.senderId !== userId && found.receiverId !== userId)) {
+      throw new Error('Transaksi tidak ditemukan.');
+    }
+    return this.forViewer(found, userId);
   }
 
   // Notifications

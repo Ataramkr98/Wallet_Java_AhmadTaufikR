@@ -28,6 +28,8 @@ export default function NotificationsModal() {
   const router = useRouter();
   const {
     notifications,
+    notificationState,
+    unreadCount,
     loadNotifications,
     markAllNotificationsAsRead,
   } = useWalletStore();
@@ -85,17 +87,21 @@ export default function NotificationsModal() {
         <Text style={styles.headerTitle}>Pemberitahuan</Text>
         <TouchableOpacity
           style={styles.markReadBtn}
+          accessibilityRole="button"
+          disabled={!unreadCount || notificationState === 'loading' || notificationState === 'saving'}
           onPress={handleMarkAllRead}
           activeOpacity={0.7}
         >
           <CheckCheck size={18} color={Colors.primary} />
-          <Text style={styles.markReadText}>Baca Semua</Text>
+          <Text style={styles.markReadText}>{notificationState === 'saving' ? 'Menyimpan…' : 'Baca Semua'}</Text>
         </TouchableOpacity>
       </View>
 
-      {/* Notifications List */}
+      {notificationState === 'saveError' && (
+        <Text accessibilityRole="alert" style={styles.emptySubtitle}>Perubahan gagal disimpan. Ketuk Baca Semua untuk mencoba lagi.</Text>
+      )}
       <FlatList
-        data={notifications}
+        data={notificationState === 'loading' ? [] : notifications}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
@@ -116,7 +122,16 @@ export default function NotificationsModal() {
             </View>
           </Card>
         )}
-        ListEmptyComponent={
+        ListEmptyComponent={notificationState === 'loading' ? (
+          <Text accessibilityLiveRegion="polite" style={styles.emptySubtitle}>Memuat pemberitahuan…</Text>
+        ) : notificationState === 'error' ? (
+          <View style={styles.emptyContainer}>
+            <Text accessibilityRole="alert" style={styles.emptyTitle}>Gagal memuat pemberitahuan</Text>
+            <TouchableOpacity accessibilityRole="button" style={styles.markReadBtn} onPress={loadNotifications}>
+              <Text style={styles.markReadText}>Coba lagi</Text>
+            </TouchableOpacity>
+          </View>
+        ) :
           <View style={styles.emptyContainer}>
             <BellOff size={44} color={Colors.textTertiary} style={{ marginBottom: 12 }} />
             <Text style={styles.emptyTitle}>Belum Ada Pemberitahuan</Text>

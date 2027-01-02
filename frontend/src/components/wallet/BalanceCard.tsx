@@ -17,7 +17,7 @@ import {
   ArrowUpRight,
   QrCode,
   History,
-  ShieldCheck,
+  FlaskConical,
 } from 'lucide-react-native';
 import { Skeleton } from '../common/Skeleton';
 
@@ -31,7 +31,7 @@ export interface BalanceCardProps {
 }
 
 export const BalanceCard: React.FC<BalanceCardProps> = ({
-  balance = 0,
+  balance,
   isLoading = false,
   onTopup,
   onTransfer,
@@ -58,8 +58,8 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
           </View>
 
           <View style={styles.tierBadge}>
-            <ShieldCheck size={13} color="#FFFFFF" />
-            <Text style={styles.tierBadgeText}>Verified</Text>
+            <FlaskConical size={13} color="#FFFFFF" />
+            <Text style={styles.tierBadgeText}>Demo</Text>
           </View>
         </View>
 
@@ -69,6 +69,8 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
             <Text style={styles.balanceLabel}>Saldo Aktif</Text>
             <TouchableOpacity
               onPress={() => setShowBalance(!showBalance)}
+              accessibilityRole="button"
+              accessibilityLabel={showBalance ? 'Sembunyikan saldo' : 'Tampilkan saldo'}
               style={styles.eyeToggle}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
@@ -89,7 +91,7 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
             />
           ) : (
             <Text style={styles.balanceValue}>
-              {showBalance ? formatCurrency(balance) : 'Rp ••••••••'}
+              {!showBalance ? 'Rp ••••••••' : balance == null ? 'Saldo tidak tersedia' : formatCurrency(balance)}
             </Text>
           )}
         </View>
@@ -98,6 +100,7 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
         <View style={styles.actionsBar}>
           <TouchableOpacity
             style={styles.actionBtn}
+            accessibilityRole="button"
             onPress={onTopup}
             activeOpacity={0.75}
           >
@@ -109,6 +112,7 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
 
           <TouchableOpacity
             style={styles.actionBtn}
+            accessibilityRole="button"
             onPress={onTransfer}
             activeOpacity={0.75}
           >
@@ -120,6 +124,7 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
 
           <TouchableOpacity
             style={styles.actionBtn}
+            accessibilityRole="button"
             onPress={onReceive}
             activeOpacity={0.75}
           >
@@ -131,6 +136,7 @@ export const BalanceCard: React.FC<BalanceCardProps> = ({
 
           <TouchableOpacity
             style={styles.actionBtn}
+            accessibilityRole="button"
             onPress={onHistory}
             activeOpacity={0.75}
           >

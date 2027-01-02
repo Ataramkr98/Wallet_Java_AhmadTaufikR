@@ -35,6 +35,7 @@ interface WalletState {
 
   recentContacts: Array<{ fullName: string; phone: string; avatarUrl?: string }>;
   notifications: NotificationItem[];
+  notificationState: 'loading' | 'ready' | 'error' | 'saving' | 'saveError';
   unreadCount: number;
 
   isMockMode: boolean;
@@ -77,6 +78,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
 
   recentContacts: [],
   notifications: [],
+  notificationState: 'loading',
   unreadCount: 0,
 
   isMockMode: true,
@@ -278,27 +280,33 @@ export const useWalletStore = create<WalletState>((set, get) => ({
 
   loadNotifications: async () => {
     const user = useAuthStore.getState().user;
-    if (!user) return;
+    if (!user || get().notificationState === 'saving') return;
+    set({ notificationState: 'loading' });
     try {
       const notifs = await transactionApi.getNotifications(user.id);
       const unread = notifs.filter((n) => !n.read).length;
-      set({ notifications: notifs, unreadCount: unread });
+      if (useAuthStore.getState().user?.id === user.id) {
+        set({ notifications: notifs, unreadCount: unread, notificationState: 'ready' });
+      }
     } catch {
-      // Ignore
+      set({ notificationState: 'error', notifications: [], unreadCount: 0 });
     }
   },
 
   markAllNotificationsAsRead: async () => {
     const user = useAuthStore.getState().user;
     if (!user) return;
+    set({ notificationState: 'saving' });
     try {
       await transactionApi.markNotificationsAsRead(user.id);
+      if (useAuthStore.getState().user?.id !== user.id) return;
       set((state) => ({
         notifications: state.notifications.map((n) => ({ ...n, read: true })),
         unreadCount: 0,
+        notificationState: 'ready',
       }));
     } catch {
-      // Ignore
+      set({ notificationState: 'saveError' });
     }
   },
 

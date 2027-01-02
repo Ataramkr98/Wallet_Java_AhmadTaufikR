@@ -7,6 +7,7 @@ import com.portofolioahmadtr.wallet_app.transaction.entity.Transaction;
 import com.portofolioahmadtr.wallet_app.transaction.entity.TransactionType;
 import com.portofolioahmadtr.wallet_app.transaction.repository.TransactionRepository;
 import com.portofolioahmadtr.wallet_app.user.entity.User;
+import jakarta.persistence.criteria.JoinType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -80,13 +81,18 @@ public class TransactionService {
             return null;
         }
         String like = "%" + search.toLowerCase().trim() + "%";
-        return (root, query, cb) -> cb.or(
+        return (root, query, cb) -> {
+            // A top-up has no sender. An implicit inner join would hide it from search.
+            var sender = root.join("sender", JoinType.LEFT);
+            var receiver = root.join("receiver");
+            return cb.or(
                 cb.like(cb.lower(cb.coalesce(root.get("note"), "")), like),
                 cb.like(cb.lower(root.get("reference").as(String.class)), like),
-                cb.like(cb.lower(root.get("sender").get("fullName").as(String.class)), like),
-                cb.like(cb.lower(root.get("receiver").get("fullName").as(String.class)), like),
-                cb.like(cb.lower(root.get("sender").get("phone").as(String.class)), like),
-                cb.like(cb.lower(root.get("receiver").get("phone").as(String.class)), like));
+                cb.like(cb.lower(sender.get("fullName")), like),
+                cb.like(cb.lower(receiver.get("fullName")), like),
+                cb.like(cb.lower(sender.get("phone")), like),
+                cb.like(cb.lower(receiver.get("phone")), like));
+        };
     }
 
     private static String idOf(User u) { return u == null ? null : u.getId(); }
@@ -108,6 +114,7 @@ public class TransactionService {
                 idOf(receiver), receiver == null ? null : receiver.getFullName(), receiver == null ? null : receiver.getPhone(),
                 tx.getAmount(), tx.getNote(), tx.getPaymentMethod(),
                 tx.getCreatedAt(), tx.getCompletedAt(), direction,
-                tx.getSenderBalanceAfter(), tx.getReceiverBalanceAfter());
+                viewerId != null && viewerId.equals(idOf(sender)) ? tx.getSenderBalanceAfter() : null,
+                viewerId != null && viewerId.equals(idOf(receiver)) ? tx.getReceiverBalanceAfter() : null);
     }
 }

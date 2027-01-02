@@ -1,6 +1,8 @@
 package com.portofolioahmadtr.wallet_app;
 
 import com.portofolioahmadtr.wallet_app.common.exception.ApiException;
+import com.portofolioahmadtr.wallet_app.transaction.service.TransactionService;
+import com.portofolioahmadtr.wallet_app.wallet.dto.WalletDtos.TopupRequest;
 import com.portofolioahmadtr.wallet_app.user.entity.User;
 import com.portofolioahmadtr.wallet_app.user.repository.UserRepository;
 import com.portofolioahmadtr.wallet_app.wallet.dto.WalletDtos.TransferRequest;
@@ -22,11 +24,37 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class TransferServiceTests {
 
     @Autowired WalletService walletService;
+    @Autowired TransactionService transactions;
     @Autowired UserRepository userRepository;
     @Autowired PasswordEncoder passwordEncoder;
 
     private User byPhone(String phone) {
         return userRepository.findByPhone(phone).orElseThrow();
+    }
+
+    @Test
+    void searchingByReferenceIncludesTopupsWithoutASender() {
+        User rina = byPhone("+6281234567890");
+        var topup = walletService.topUp(rina, new TopupRequest(new BigDecimal("10000"), "Demo", null));
+        var result = transactions.listMyTransactions(rina, 0, 20, "TOPUP", topup.reference());
+        assertThat(result.items()).singleElement().satisfies(row -> {
+            assertThat(row.senderId()).isNull();
+            assertThat(row.receiverBalanceAfter()).isEqualByComparingTo(topup.balanceAfter());
+        });
+    }
+
+    @Test
+    void transferHistoryOnlyIncludesTheViewersBalance() {
+        User rina = byPhone("+6281234567890");
+        User budi = byPhone("+6281987654321");
+        var transfer = walletService.transfer(rina,
+                new TransferRequest(budi.getPhone(), new BigDecimal("50000"), null, "123456", null));
+        var sent = transactions.getMyTransaction(rina, transfer.transactionId());
+        assertThat(sent.senderBalanceAfter()).isEqualByComparingTo("1200000");
+        assertThat(sent.receiverBalanceAfter()).isNull();
+        var received = transactions.listMyTransactions(budi, 0, 10, "TRANSFER_IN", transfer.reference()).items().getFirst();
+        assertThat(received.senderBalanceAfter()).isNull();
+        assertThat(received.receiverBalanceAfter()).isEqualByComparingTo("3450000");
     }
 
     @Test

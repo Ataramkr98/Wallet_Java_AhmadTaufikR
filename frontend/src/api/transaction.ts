@@ -32,9 +32,9 @@ export const transactionApi = {
     return res.data.data;
   },
 
-  async getTransactionById(id: string): Promise<Transaction> {
+  async getTransactionById(userId: string, id: string): Promise<Transaction> {
     if (await isMockMode()) {
-      return await mockService.getTransactionById(id);
+      return await mockService.getTransactionById(userId, id);
     }
     const res = await apiClient.get<ApiResponse<Transaction>>(`/transactions/${id}`);
     if (!res.data.success || !res.data.data) {
@@ -47,22 +47,16 @@ export const transactionApi = {
     if (await isMockMode()) {
       return await mockService.getNotifications(userId);
     }
-    try {
-      const res = await apiClient.get<ApiResponse<NotificationItem[]>>('/notifications');
-      return res.data.data || [];
-    } catch {
-      return [];
-    }
+    const res = await apiClient.get<ApiResponse<NotificationItem[]>>('/notifications');
+    if (!res.data.success || !res.data.data) throw new Error('Gagal memuat pemberitahuan.');
+    return res.data.data;
   },
 
   async markNotificationsAsRead(userId: string): Promise<void> {
     if (await isMockMode()) {
       return await mockService.markNotificationsAsRead(userId);
     }
-    try {
-      await apiClient.post('/notifications/read-all');
-    } catch {
-      // Ignore notification read failure
-    }
+    const res = await apiClient.post<ApiResponse<{ allRead: boolean }>>('/notifications/read-all');
+    if (!res.data.data?.allRead) throw new Error('Gagal menandai pemberitahuan.');
   },
 };

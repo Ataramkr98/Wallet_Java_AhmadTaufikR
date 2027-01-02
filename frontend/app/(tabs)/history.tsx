@@ -15,7 +15,7 @@ import { Typography } from '../../src/theme/typography';
 import { Input } from '../../src/components/common/Input';
 import { TransactionItem } from '../../src/components/wallet/TransactionItem';
 import { Card } from '../../src/components/common/Card';
-import { ReceiptModal, ReceiptData } from '../../src/components/common/ReceiptModal';
+import { ReceiptModal, ReceiptData, receiptFor } from '../../src/components/common/ReceiptModal';
 import { Search, Filter, ReceiptText } from 'lucide-react-native';
 import { Transaction } from '../../src/types/api';
 
@@ -47,21 +47,7 @@ export default function HistoryScreen() {
   }, []);
 
   const handleTransactionPress = (tx: Transaction) => {
-    const isTopup = tx.type === 'TOPUP';
-    setSelectedTx({
-      title: isTopup ? 'Top Up Berhasil' : 'Transfer Berhasil',
-      reference: tx.reference,
-      amount: tx.amount,
-      type: tx.type,
-      senderName: tx.senderName,
-      senderPhone: tx.senderPhone,
-      receiverName: tx.receiverName,
-      receiverPhone: tx.receiverPhone,
-      note: tx.note,
-      timestamp: tx.createdAt,
-      paymentMethod: tx.paymentMethod,
-      balanceAfter: isTopup ? tx.receiverBalanceAfter : tx.senderBalanceAfter,
-    });
+    setSelectedTx(receiptFor(tx));
   };
 
   return (

@@ -18,7 +18,7 @@ import { BalanceCard } from '../../src/components/wallet/BalanceCard';
 import { TransactionItem } from '../../src/components/wallet/TransactionItem';
 import { ContactPicker } from '../../src/components/wallet/ContactPicker';
 import { Card } from '../../src/components/common/Card';
-import { ReceiptModal, ReceiptData } from '../../src/components/common/ReceiptModal';
+import { ReceiptModal, ReceiptData, receiptFor } from '../../src/components/common/ReceiptModal';
 import { formatCurrency, formatPhone } from '../../src/utils/format';
 import {
   Bell,
@@ -64,21 +64,7 @@ export default function HomeScreen() {
   }, []);
 
   const handleTransactionPress = (tx: Transaction) => {
-    const isTopup = tx.type === 'TOPUP';
-    setSelectedTx({
-      title: isTopup ? 'Top Up Berhasil' : 'Transfer Berhasil',
-      reference: tx.reference,
-      amount: tx.amount,
-      type: tx.type,
-      senderName: tx.senderName,
-      senderPhone: tx.senderPhone,
-      receiverName: tx.receiverName,
-      receiverPhone: tx.receiverPhone,
-      note: tx.note,
-      timestamp: tx.createdAt,
-      paymentMethod: tx.paymentMethod,
-      balanceAfter: isTopup ? tx.receiverBalanceAfter : tx.senderBalanceAfter,
-    });
+    setSelectedTx(receiptFor(tx));
   };
 
   const handleQuickContactSelect = (contact: { phone: string; fullName: string }) => {
@@ -115,6 +101,8 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <TouchableOpacity
             style={styles.profileSnippet}
+            accessibilityRole="button"
+            accessibilityLabel="Buka profil"
             activeOpacity={0.8}
             onPress={() => router.push('/(tabs)/profile')}
           >

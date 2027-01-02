@@ -16,23 +16,23 @@ import { Typography } from '../../src/theme/typography';
 import { Input } from '../../src/components/common/Input';
 import { Button } from '../../src/components/common/Button';
 import { Card } from '../../src/components/common/Card';
-import { Phone, Lock, KeyRound, ShieldCheck } from 'lucide-react-native';
+import { Phone, Lock, KeyRound, FlaskConical } from 'lucide-react-native';
 
 const DEMO_ACCOUNTS = [
   {
-    name: 'Rina (Active Sender)',
+    name: 'Rina',
     phone: '+6281234567890',
     pin: '123456',
     balance: 'Rp 1.250.000',
   },
   {
-    name: 'Budi (Merchant)',
+    name: 'Budi',
     phone: '+6281987654321',
     pin: '123456',
     balance: 'Rp 3.400.000',
   },
   {
-    name: 'Siti (Casual User)',
+    name: 'Siti',
     phone: '+6285551234567',
     pin: '123456',
     balance: 'Rp 750.000',
@@ -97,7 +97,7 @@ export default function LoginScreen() {
           </View>
           <Text style={styles.title}>Masuk ke PayWave</Text>
           <Text style={styles.subtitle}>
-            Kelola saldo, kirim uang instan, dan transaksi aman
+            Coba kirim saldo demo dan lihat riwayat transaksi.
           </Text>
         </View>
 
@@ -105,7 +105,7 @@ export default function LoginScreen() {
         <Card variant="flat" style={styles.demoCard}>
           <View style={styles.demoHeader}>
             <KeyRound size={16} color={Colors.primary} />
-            <Text style={styles.demoTitle}>Akun Demo Cepat (1-Tap Login)</Text>
+            <Text style={styles.demoTitle}>Pilih akun demo</Text>
           </View>
           <View style={styles.demoChipsRow}>
             {DEMO_ACCOUNTS.map((acc, i) => (
@@ -114,11 +114,11 @@ export default function LoginScreen() {
                 style={styles.demoChip}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel={`Masuk sebagai ${acc.name}, saldo ${acc.balance}`}
+                accessibilityLabel={`Masuk sebagai ${acc.name}, saldo awal ${acc.balance}`}
                 onPress={() => selectDemoAccount(acc)}
               >
                 <Text style={styles.demoChipName}>{acc.name}</Text>
-                <Text style={styles.demoChipPhone}>{acc.balance}</Text>
+                <Text style={styles.demoChipPhone}>Saldo awal {acc.balance}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -163,9 +163,9 @@ export default function LoginScreen() {
           />
 
           <View style={styles.securityNote}>
-            <ShieldCheck size={14} color={Colors.success} />
+            <FlaskConical size={14} color={Colors.textSecondary} />
             <Text style={styles.securityText}>
-              Dilindungi enkripsi JWT & PIN transaksi ACID
+              Gunakan PIN demo. Jangan masukkan PIN bank.
             </Text>
           </View>
         </Card>
@@ -173,7 +173,7 @@ export default function LoginScreen() {
         {/* Register CTA */}
         <View style={styles.footerRow}>
           <Text style={styles.footerText}>Belum punya akun PayWave? </Text>
-          <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
+          <TouchableOpacity accessibilityRole="link" onPress={() => router.push('/(auth)/register')}>
             <Text style={styles.registerLink}>Daftar di sini</Text>
           </TouchableOpacity>
         </View>

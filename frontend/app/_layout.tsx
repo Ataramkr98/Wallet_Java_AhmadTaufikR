@@ -9,8 +9,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { StyleSheet } from 'react-native';
 
 export default function RootLayout() {
-  const { initAuth } = useAuthStore();
-  const { initSettings } = useWalletStore();
+  const initAuth = useAuthStore(state => state.initAuth);
+  const initSettings = useWalletStore(state => state.initSettings);
 
   useEffect(() => {
     // Apply Developer-Mode settings (base URL) BEFORE auth check so the
@@ -19,7 +19,7 @@ export default function RootLayout() {
       await initSettings();
       await initAuth();
     })();
-  }, []);
+  }, [initSettings, initAuth]);
 
   return (
     <GestureHandlerRootView style={styles.container}>

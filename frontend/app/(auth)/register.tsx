@@ -98,7 +98,7 @@ export default function RegisterScreen() {
         <View style={styles.header}>
           <Text style={styles.title}>Daftar Akun Baru</Text>
           <Text style={styles.subtitle}>
-            Buka dompet digital PayWave instan dalam hitungan detik
+            Buat akun demo dengan nomor HP dan PIN enam digit.
           </Text>
         </View>
 
