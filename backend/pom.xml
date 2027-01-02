@@ -94,6 +94,17 @@ xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/x
 <build>
 <plugins>
 <plugin>
+  <groupId>org.graalvm.buildtools</groupId>
+  <artifactId>native-maven-plugin</artifactId>
+  <configuration>
+    <buildArgs>
+      <buildArg>-Ob</buildArg>
+      <buildArg>-march=compatibility</buildArg>
+      <buildArg>-J-Xmx8g</buildArg>
+    </buildArgs>
+  </configuration>
+</plugin>
+<plugin>
 <groupId>org.springframework.boot</groupId>
 <artifactId>spring-boot-maven-plugin</artifactId>
 </plugin>
